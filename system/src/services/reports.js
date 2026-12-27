@@ -48,41 +48,29 @@ async function stats({ from, to }) {
      WHERE NOT i.voided AND i.retest_of IS NULL AND i.created_at::date BETWEEN $1 AND $2
      ORDER BY i.created_at`, [from, to]);
 
-  const group = (keyFn) => {
+  const groupRows = (keyFn) => {
     const m = new Map();
     for (const r of rows) {
       const k = keyFn(r);
-      const g = m.get(k) || { key: k, n: 0, pass: 0 };
-      g.n++; if (r.result === '合格') g.pass++;
-      m.set(k, g);
+      if (!m.has(k)) m.set(k, []);
+      m.get(k).push(r);
     }
-    return [...m.values()].map((g) => ({ ...g, rate: +(g.pass / g.n * 100).toFixed(1) }))
-      .sort((a, b) => b.n - a.n);
+    return [...m];
   };
+  const passed = (rs) => rs.filter((r) => r.result === '合格').length;
+  const rateOf = (rs) => +(passed(rs) / rs.length * 100).toFixed(1);
+  const avg = (rs, f, digits) => (rs.length ? +(rs.reduce((t, r) => t + f(r), 0) / rs.length).toFixed(digits) : null);
+  const temp = (rs) => avg(rs, (r) => r.temp_c, 1);
 
-  const byDay = new Map();
-  for (const r of rows) {
-    const d = ymd(r.created_at);
-    const g = byDay.get(d) || { date: d, n: 0, pass: 0, devSum: 0, devN: 0, tempSum: 0 };
-    g.n++; if (r.result === '合格') g.pass++;
-    if (r.slump_design != null && r.slump_actual != null) { g.devSum += r.slump_actual - r.slump_design; g.devN++; }
-    g.tempSum += r.temp_c;
-    byDay.set(d, g);
-  }
-  const trend = [...byDay.values()].map((g) => ({
-    date: g.date, n: g.n, rate: +(g.pass / g.n * 100).toFixed(1),
-    slumpDev: g.devN ? +(g.devSum / g.devN).toFixed(2) : null, temp: +(g.tempSum / g.n).toFixed(1),
+  const group = (keyFn) => groupRows(keyFn)
+    .map(([key, rs]) => ({ key, n: rs.length, pass: passed(rs), rate: rateOf(rs) })).sort((a, b) => b.n - a.n);
+  const trend = groupRows((r) => ymd(r.created_at)).map(([date, rs]) => ({
+    date, n: rs.length, rate: rateOf(rs),
+    slumpDev: avg(rs.filter((r) => r.slump_design != null && r.slump_actual != null), (r) => r.slump_actual - r.slump_design, 2),
+    temp: temp(rs),
   }));
-
-  const byHour = new Map();
-  for (const r of rows) {
-    const h = hourOf(r.created_at);
-    const g = byHour.get(h) || { hour: h, n: 0, tempSum: 0, fail: 0 };
-    g.n++; g.tempSum += r.temp_c; if (r.result !== '合格') g.fail++;
-    byHour.set(h, g);
-  }
-  const tempByHour = [...byHour.values()].sort((a, b) => a.hour - b.hour)
-    .map((g) => ({ hour: g.hour, n: g.n, temp: +(g.tempSum / g.n).toFixed(1), fail: g.fail }));
+  const tempByHour = groupRows((r) => hourOf(r.created_at)).sort(([a], [b]) => a - b)
+    .map(([hour, rs]) => ({ hour, n: rs.length, temp: temp(rs), fail: rs.length - passed(rs) }));
 
   const complaints = await db.many(`
     SELECT category, count(*)::int AS n,
@@ -94,9 +82,9 @@ async function stats({ from, to }) {
     SELECT category, count(*)::int AS n FROM site_report
      WHERE NOT voided AND created_at::date BETWEEN $1 AND $2 GROUP BY category ORDER BY n DESC`, [from, to]);
 
-  const total = rows.length, pass = rows.filter((r) => r.result === '合格').length;
+  const total = rows.length, pass = passed(rows);
   return {
-    from, to, total, pass, rate: total ? +(pass / total * 100).toFixed(1) : null,
+    from, to, total, pass, rate: total ? rateOf(rows) : null,
     byMix: group((r) => r.mix_code),
     byShift: group((r) => shiftOf(r.created_at, s.shifts)),
     byInspector: group((r) => r.inspector_name || '—'),
