@@ -2,7 +2,7 @@ import sys, functools
 from math import sin, cos, pi
 from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFont
-W, H, FPS, DUR, S = 1920, 1080, 30, 70, 2   # S：以兩倍尺寸繪製再縮小，去鋸齒
+W, H, FPS, DUR, S = 1920, 1080, 30, 100, 2   # S：以兩倍尺寸繪製再縮小，去鋸齒
 N = round(DUR * FPS)
 BG, CARD, NAVY, MUTE, LINE = (241, 243, 246), (255, 255, 255), (38, 56, 78), (98, 110, 126), (208, 214, 222)
 ORG, OK, NG, INK = (232, 120, 20), (6, 160, 72), (217, 45, 40), (28, 34, 44)
@@ -84,24 +84,24 @@ def inspect(d, t):
             box(d, 870, y + 55, 1650, y + 83, 14, LINE); box(d, X(lo), y + 55, X(hi), y + 83, 14, (140, 214, 170))
             if u > 0: dot(d, X(lerp(a, v, ease(u))), y + 69, 25, NAVY)
         mark(d, 1750, y + 40, 44, True, (u - 1) / .4)
-    if (u := (t - 6.2) / .4) > 0:
+    if (u := (t - 6.8) / .4) > 0:
         k = ease(u); box(d, 1260 - 390 * k, 770, 1260 + 390 * k, 890, 24, OK); text(d, 1260, 830, '合格，可以出車', 72, CARD, u * 2 - 1, OK)
 
 def reject(d, t):
     u = t / .5 + 1e-6; o = card(d, 130, 210, 860, 890, u, NG); box(d, 130, 210 + o, 860, 320 + o, 24, mix(BG, NG, ease(u))); text(d, 495, 265, '出廠檢測不合格', 60, CARD, u, NG)
     for i, (k, v, c) in enumerate([('車號', 'KLA-5678', INK), ('坍度', '17 cm', INK), ('溫度', '33.5 °C', NG), ('溫度上限', '32 °C', INK)]):
         text(d, 185, 395 + i * 88, k, 52, MUTE, (t - .3) / .4, CARD, 'lm'); text(d, 805, 395 + i * 88, v, 56, c, (t - .3) / .4, CARD, 'rm')
-    hit = ease((t - 5) / .25)
+    hit = ease((t - 8) / .25)
     if t > .4:
         box(d, 180, 745, 480, 850, 20, CARD, OK, 4); text(d, 330, 797, '放行', 58, OK, bg=CARD)
         box(d, 510, 745, 810, 850, 20, mix(CARD, NG, hit), NG, 4); text(d, 660, 797, '退回', 58, mix(NG, CARD, hit), bg=CARD)
-    if 4 < t < 5.8:   # 手指點按
-        k = ease((t - 4) / .8); r = 34 - 10 * sin(pi * max(0, min(1, (t - 4.8) / .4))); x, y = lerp(1000, 740, k), lerp(960, 822, k); dot(d, x, y, r + 7, CARD); dot(d, x, y, r, ORG)
-    a = min(1, (5.3 - t) / .3)
-    if t < 5.3:
-        mark(d, 1380, 400, 100, False, (t - 1) / .4); text(d, 1380, 600, '品管主管決定前', 84, NAVY, min(a, (t - 1.3) / .4)); text(d, 1380, 730, '這台車不得出車', 84, NG, min(a, (t - 1.7) / .4))
-    for i, (who, do) in enumerate([('調度', '安排補車'), ('拌合人員', '登錄調整內容'), ('品管人員', '重新檢測')]):
-        y, u = 225 + i * 235, (t - 5.7 - i * .8) / .5
+    if 7 < t < 8.8:   # 手指點按
+        k = ease((t - 7) / .8); r = 34 - 10 * sin(pi * max(0, min(1, (t - 7.8) / .4))); x, y = lerp(1000, 740, k), lerp(960, 822, k); dot(d, x, y, r + 7, CARD); dot(d, x, y, r, ORG)
+    a = min(1, (8.3 - t) / .3)
+    if t < 8.3:
+        mark(d, 1380, 400, 100, False, (t - 1) / .4); text(d, 1380, 600, '品管主管決定前', 84, NAVY, min(a, (t - 2.6) / .4)); text(d, 1380, 730, '這台車不得出車', 84, NG, min(a, (t - 4) / .4))
+    for i, (at, who, do) in enumerate([(8.6, '調度', '安排補車'), (10.2, '拌合人員', '登錄調整內容'), (12.6, '品管人員', '重新檢測')]):
+        y, u = 225 + i * 235, (t - at) / .5
         if i: path(d, [(1380, y - 45), (1380, y - 12)], NAVY, 8, ease((u + .5) * 2))
         if (o := card(d, 980, y, 1780, y + 185, u)) is not None:
             dot(d, 1075, y + 92 + o, 48, mix(BG, NAVY, ease(u))); text(d, 1075, y + 92, str(i + 1), 56, CARD, u, NAVY)
@@ -116,18 +116,18 @@ def site(d, t):
     for x in (1550, 1670, 1790): box(d, x, 560, x + 18, 850, 2, MUTE)
     box(d, 1590, 740, 1770, 850, 6, NAVY); text(d, 1680, 795, '工地', 48, CARD, bg=NAVY)
     truck(d, lerp(360, 1040, ease((t - .3) / 3.6)), 868, t if t < 3.9 else 3.9 + (t - 3.9) * .3)
-    for i, (h, a, b) in enumerate([('司機回報', '選狀況、拍照', '照片加時間與 GPS'), ('要求加水？', '必須拍照', '並填寫要求人'), ('沒有網路？', '先存在手機', '恢復連線後補送')]):
-        x, u = 380 + i * 580, (t - 1.6 - i * 1.5) / .5
+    for i, (at, h, a, b) in enumerate([(1.6, '司機回報', '選狀況、拍照', '照片加時間與 GPS'), (6.4, '要求加水？', '必須拍照', '並填寫要求人'), (10.8, '沒有網路？', '先存在手機', '恢復連線後補送')]):
+        x, u = 380 + i * 580, (t - at) / .5
         if card(d, x - 260, 200, x + 260, 490, u) is not None:
             text(d, x, 268, h, 64, ORG, u, CARD); text(d, x, 358, a, 54, NAVY, u, CARD); text(d, x, 430, b, 54, NAVY, u, CARD)
 
 def complaint(d, t):
-    p = max(0, min(4, (t - .8) / 1.0)); X = lambda i: 260 + i * 350
+    p = max(0, min(3, (t - 1) / .87)) + ease((t - 13.6) / .8); X = lambda i: 260 + i * 350
     path(d, [(X(0), 330), (X(4), 330)], LINE, 14); path(d, [(X(0), 330), (X(4), 330)], ORG, 14, p / 4)
     for i, n in enumerate(['登錄', '指派', '處理中', '待覆核', '結案']):
         on = ease((p - i) * 5 + 1); dot(d, X(i), 330, 58, mix(LINE, OK if i == 4 else ORG, on)); text(d, X(i), 330, str(i + 1), 60, mix(MUTE, CARD, on), bg=BG); text(d, X(i), 445, n, 60, mix(MUTE, NAVY, on))
-    for i, (h, a) in enumerate([('關聯出貨單號', '帶出出廠數據與照片'), ('逾期未更新', '系統每天提醒處理人')]):
-        x, u = 530 + i * 860, (t - 3 - i * 1.3) / .5
+    for i, (at, h, a) in enumerate([(6.1, '關聯出貨單號', '帶出出廠數據與照片'), (9, '逾期未更新', '系統每天提醒處理人')]):
+        x, u = 530 + i * 860, (t - at) / .5
         if (o := card(d, x - 390, 560, x + 390, 860, u)) is not None:
             box(d, x - 390, 560 + o, x - 366, 860 + o, 10, mix(BG, ORG, ease(u))); text(d, x, 655, h, 60, MUTE, u, CARD); text(d, x, 765, a, 70, NAVY, u, CARD)
 
@@ -138,22 +138,22 @@ def report(d, t):
     path(d, P, ORG, 9, ease((t - .7) / 2)); k = ease((t - .7) / 2) * 6
     for i, p in enumerate(P):
         if k >= i: dot(d, *p, 15, NAVY); text(d, p[0], 848, '一二三四五六日'[i], 44, MUTE, bg=CARD)
-    for i, (h, a, b) in enumerate([('每天 17:00', '品管彙總', '品管主管'), ('每週一', '品質週報', '高層主管'), ('當日不合格達 2 車', '立即通知', '高層主管')]):
-        y, u = 210 + i * 235, (t - 1.8 - i * .9) / .5
+    for i, (at, h, a, b) in enumerate([(.9, '每天 17:00', '品管彙總', '品管主管'), (4.9, '每週一', '品質週報', '高層主管'), (8.6, '當日不合格達 2 車', '立即通知', '高層主管')]):
+        y, u = 210 + i * 235, (t - at) / .5
         if card(d, 1030, y, 1790, y + 210, u) is not None:
             text(d, 1080, y + 65, h, 54, ORG, u, CARD, 'lm'); text(d, 1080, y + 145, a, 66, NAVY, u, CARD, 'lm'); text(d, 1740, y + 147, '給' + b, 48, MUTE, u, CARD, 'rm')
 
 def outro(d, t):
     paste_logo(d, 520, 500, 620, t / .7)
     for i, s in enumerate(['出廠，有把關', '現場，有紀錄', '客訴，有追蹤']):
-        u = (t - .6 - i * .6) / .5; mark(d, 1000, 330 + i * 150, 44, True, u); text(d, 1080, 330 + i * 150, s, 100, NAVY, u, anchor='lm')
-    text(d, 960, 920, '一個出貨單號，從出廠查到客訴', 72, ORG, (t - 2.7) / .6)
+        u = (t - .7 - i * 1.35) / .5; mark(d, 1000, 330 + i * 150, 44, True, u); text(d, 1080, 330 + i * 150, s, 100, NAVY, u, anchor='lm')
+    text(d, 960, 920, '一個出貨單號，從出廠查到客訴', 72, ORG, (t - 5) / .6)
 
 # 開始, 結束, 繪圖函式, 標題, 字幕
-SHOTS = [(0, 5, intro, '', ''), (5, 13, link, '三種紀錄，一個單號', '任何一車，都查得到出廠、現場與客訴紀錄'),
-         (13, 23, inspect, '出廠檢測：自動判定', '填完數字，系統立即比對標準'), (23, 34, reject, '不合格：主管決定', '品管主管直接在 LINE 上按放行或退回'),
-         (34, 44, site, '現場回報：即時通知', '到場狀況當場回報，異常立即通知'), (44, 53, complaint, '客訴處理：追到結案', '須由品管主管覆核，才能結案'),
-         (53, 63, report, '統計報表：自動整理', '不必人工彙整，定時送到主管手機'), (63, 70, outro, '', '')]
+SHOTS = [(0, 8, intro, '', ''), (8, 17, link, '三種紀錄，一個單號', '任何一車，都查得到出廠、現場與客訴紀錄'),
+         (17, 27, inspect, '出廠檢測：自動判定', '填完數字，系統立即比對標準'), (27, 43, reject, '不合格：主管決定', '品管主管直接在 LINE 上按放行或退回'),
+         (43, 59.5, site, '現場回報：即時通知', '到場狀況當場回報，異常立即通知'), (59.5, 76, complaint, '客訴處理：追到結案', '須由品管主管覆核，才能結案'),
+         (76, 89.5, report, '統計報表：自動整理', '不必人工彙整，定時送到主管手機'), (89.5, 100, outro, '', '')]
 
 def frame(t):
     im = Image.new('RGB', (W * S, H * S), BG); d = ImageDraw.Draw(im)

@@ -1,5 +1,6 @@
-import wave, numpy as np
+import subprocess, wave, numpy as np
 from render import DUR, SHOTS
+from voice import SAY
 SR, TAU = 44100, 2 * np.pi
 N, rng = round(DUR * SR), np.random.default_rng(7)
 span = lambda d: np.arange(round(d * SR)) / SR
@@ -19,21 +20,35 @@ for bar in range(DUR * 2 // 5):
     for m in c: put(pad(m, 2.9), t0, .13)
     for k in range(4): put(pluck(c[1 + k % 3] + 12), t0 + k * .625, .13, .3 + .4 * (k % 2))
 
+music = out; out = np.zeros((2, N))   # 以下音效另成一軌
 ding = lambda t: (put(pluck(84), t, .3), put(pluck(88), t + .1, .3))   # 通過
-tick = lambda t: put(pluck(91, .15, 30), t, .22)                        # 填入、出現
+tick = lambda t: put(pluck(91, .15, 30), t, .22)                        # 出現
 buzz = lambda t: (put(pluck(50, .5, 7), t, .6), put(pluck(49, .5, 7), t + .18, .6))   # 不合格
 a = [s[0] for s in SHOTS]
 for t in a[1:]: put(whoosh(), t - .3, .45)
-for t in (.3, .65, 1): tick(a[1] + t)
-ding(a[1] + 2.9)
-for i in range(5): tick(a[2] + .7 + i * .5)
-for i in range(3): tick(a[2] + 3.9 + i * .7)
-ding(a[2] + 6.2); buzz(a[3] + .3); tick(a[3] + 4.9)
-for i in range(3): tick(a[3] + 5.7 + i * .8); tick(a[4] + 1.6 + i * 1.5); tick(a[6] + 1.8 + i * .9); ding(a[7] + .6 + i * .6)
-for i in range(4): tick(a[5] + .8 + i)
-ding(a[5] + 4.8)
+# 段落, 音效, 段落內秒數（對齊 render.py 的動作）
+for k, f, ts in [(1, tick, (.3, .65, 1)), (1, ding, (2.9,)), (2, tick, (.7, 1.2, 1.7, 2.2, 2.7, 3.9, 4.6, 5.3)), (2, ding, (6.8,)), (3, buzz, (.3,)), (3, tick, (8, 8.6, 10.2, 12.6)),
+                 (4, tick, (1.6, 6.4, 10.8)), (5, tick, (1, 1.9, 2.7, 3.6, 6.1, 9)), (5, ding, (14.3,)), (6, tick, (.9, 4.9, 8.6)), (7, ding, (.7, 2.05, 3.4))]:
+    for t in ts: f(a[k] + t)
 
-f = SR * 2; out[:, -f:] *= np.linspace(1, 0, f)
+fx, out, cues = out, np.zeros((2, N)), []   # 旁白
+for i, (k, t, s) in enumerate(SAY):
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'voice/{i:02}.mp3', '-ar', str(SR), '-ac', '1', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, 'f4')
+    on = np.flatnonzero(np.abs(x) > .01) / SR; cues.append((a[k] + t + on[0], a[k] + t + on[-1], s))
+    assert cues[-1][1] < SHOTS[k][1] and (i == 0 or cues[-1][0] > cues[-2][1]), f'旁白 {i} 超出段落或重疊'
+    put(x / np.abs(x).max(), a[k] + t, 1.6)
+talk = np.zeros(N)
+for t0, t1, _ in cues: talk[round((t0 - .2) * SR):round((t1 + .2) * SR)] = 1
+talk = np.convolve(talk[::441], np.ones(30) / 30, 'same').repeat(441)[:N]   # 0.3 秒漸變
+f = SR * 2; music[:, -f:] *= np.linspace(1, 0, f)
+out += music * (.5 - .32 * talk) + fx * (.5 - .25 * talk)
 peak = np.abs(out).max(); assert np.isfinite(peak) and peak > 1e-3, '音訊無聲或含 NaN'
 with wave.open('build/audio.wav', 'wb') as w:
-    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out.T / peak * .8 * 32767).astype('<i2').tobytes())
+    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out.T / peak * .85 * 32767).astype('<i2').tobytes())
+
+ts = lambda t: f'{int(t // 3600):02}:{int(t // 60 % 60):02}:{int(t % 60):02},{int(t * 1000 % 1000):03}'
+def wrap(s):   # 長句在最接近中間的標點斷成兩行
+    s = s.replace('R M C', 'RMC'); c = [i + 1 for i, h in enumerate(s[:-1]) if h in '，。']
+    k = min(c, key=lambda i: abs(i - len(s) / 2)) if len(s) > 18 and c else len(s); return (s[:k] + '\n' + s[k:]).strip()
+with open('out/final.srt', 'w', encoding='utf-8') as w:
+    for i, (t0, t1, s) in enumerate(cues, 1): w.write(f'{i}\n{ts(t0)} --> {ts(t1 + .2)}\n{wrap(s)}\n\n')

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# 品管系統解說動畫；需要 python3（numpy、Pillow）、ffmpeg、fonts-noto-cjk。輸出 out/final.mp4
+# 品管系統解說動畫；需要 python3（numpy、Pillow）、ffmpeg、fonts-noto-cjk。輸出 out/final.mp4 與字幕 final.srt
+# 改旁白文字時先執行 python3 voice.py
 set -euo pipefail
 cd "$(dirname "$0")"; mkdir -p out build
 python3 audio.py
