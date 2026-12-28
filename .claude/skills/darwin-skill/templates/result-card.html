@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Darwin Skill - 我的Skill進化報告</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    background: #FAFAF5;
+    font-family: 'Noto Sans TC', 'Inter', sans-serif;
+    padding: 0;
+  }
+
+  .card {
+    width: 900px;
+    min-height: 600px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: #FAFAF5;
+    color: #1A1A1A;
+  }
+
+  /* ===== 1. 頂部品牌條 ===== */
+  .brand-bar {
+    background: #1A1A1A;
+    padding: 24px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand-name {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.02em;
+    font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  }
+  .brand-name .dot { color: #E8590C; }
+  .brand-date {
+    font-size: 15px;
+    font-weight: 500;
+    color: #888;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* ===== 2. 核心成就區 ===== */
+  .hero-section {
+    padding: 40px 48px 36px;
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    background: linear-gradient(180deg, #FAFAF5 0%, #F5F0E8 100%);
+    position: relative;
+  }
+
+  /* SVG圓環 */
+  .ring-container {
+    flex-shrink: 0;
+    width: 280px;
+    height: 280px;
+    position: relative;
+  }
+  .ring-bg {
+    fill: none;
+    stroke: #E8E0D4;
+    stroke-width: 16;
+    stroke-dasharray: 8 8;
+  }
+  .ring-progress {
+    fill: none;
+    stroke: url(#orangeGradient);
+    stroke-width: 18;
+    stroke-linecap: round;
+    stroke-dasharray: 534;
+    stroke-dashoffset: 534;
+    transform: rotate(-90deg);
+    transform-origin: center;
+    filter: drop-shadow(0 2px 8px rgba(232,89,12,0.3));
+  }
+  .ring-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .ring-score {
+    font-size: 88px;
+    font-weight: 900;
+    color: #1A1A1A;
+    line-height: 1;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: -0.04em;
+  }
+  .ring-max {
+    font-size: 24px;
+    font-weight: 600;
+    color: #B0A898;
+    font-family: 'Inter', sans-serif;
+    margin-left: 2px;
+  }
+  .ring-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #999;
+    margin-top: 4px;
+    letter-spacing: 0.08em;
+  }
+
+  /* 右側文字區 */
+  .hero-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .hero-title {
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.25;
+    color: #1A1A1A;
+  }
+  .hero-skill-name {
+    color: #E8590C;
+  }
+  .hero-journey {
+    font-size: 14px;
+    font-weight: 500;
+    color: #999;
+    line-height: 1.5;
+  }
+  .compare-row {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .compare-item {
+    min-width: 104px;
+    background: #F0EAE0;
+    border-radius: 12px;
+    padding: 12px 18px;
+    text-align: center;
+  }
+  .compare-item.after {
+    background: #E8590C;
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(232,89,12,0.3);
+  }
+  .compare-num {
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1.1;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: -0.02em;
+  }
+  .compare-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #888;
+    white-space: nowrap;
+  }
+  .compare-item.after .compare-label { color: rgba(255,255,255,0.9); }
+
+  /* ===== 3. 實測與體積 ===== */
+  .breakthrough-section {
+    padding: 0 48px;
+    display: flex;
+    gap: 20px;
+  }
+  .breakthrough-card {
+    flex: 1;
+    border-radius: 16px;
+    padding: 28px 28px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .breakthrough-card.primary {
+    background: linear-gradient(135deg, #E8590C 0%, #FF8A4C 100%);
+    color: #fff;
+    flex: 1.2;
+  }
+  .breakthrough-card.secondary {
+    background: #F0EAE0;
+    color: #1A1A1A;
+    border: 2px solid #E0D8CC;
+  }
+  .breakthrough-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .breakthrough-card.primary .breakthrough-label {
+    color: rgba(255,255,255,0.75);
+  }
+  .breakthrough-card.secondary .breakthrough-label {
+    color: #999;
+  }
+  .breakthrough-dim {
+    font-size: 24px;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+  .breakthrough-score-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .breakthrough-from {
+    font-size: 28px;
+    font-weight: 400;
+    opacity: 0.5;
+    font-family: 'Inter', sans-serif;
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+  .breakthrough-arrow {
+    font-size: 20px;
+    opacity: 0.5;
+  }
+  .breakthrough-to {
+    font-size: 40px;
+    font-weight: 900;
+    font-family: 'Inter', sans-serif;
+    line-height: 1;
+  }
+  .breakthrough-card.secondary .breakthrough-to {
+    color: #E8590C;
+  }
+  .breakthrough-pct {
+    font-size: 18px;
+    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+  }
+  .breakthrough-record {
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 1.3;
+    font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  }
+  .breakthrough-story {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.5;
+    margin-top: 8px;
+  }
+  .breakthrough-card.primary .breakthrough-story {
+    color: rgba(255,255,255,0.9);
+  }
+  .breakthrough-card.secondary .breakthrough-story {
+    color: #666;
+  }
+
+  /* ===== 4. 驗收與過程 ===== */
+  .dims-section {
+    padding: 20px 48px 0;
+  }
+  .dims-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .dim-cell {
+    background: #F0EBE3;
+    border-radius: 12px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .dim-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #888;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .dim-value {
+    font-size: 22px;
+    font-weight: 900;
+    font-family: 'Inter', 'Noto Sans TC', sans-serif;
+    color: #1A1A1A;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .dim-note {
+    font-size: 12px;
+    font-weight: 500;
+    color: #999;
+    text-align: center;
+  }
+
+  /* ===== 5. 改進摘要 ===== */
+  .summary-section {
+    padding: 28px 48px 32px;
+  }
+  .summary-header {
+    font-size: 15px;
+    font-weight: 700;
+    color: #999;
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+  .summary-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .summary-item {
+    font-size: 15px;
+    font-weight: 500;
+    color: #555;
+    line-height: 1.6;
+    padding-left: 20px;
+    position: relative;
+  }
+  .summary-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 8px;
+    height: 8px;
+    background: #E8590C;
+    border-radius: 50%;
+  }
+
+  /* ===== 6. 底部品牌區 ===== */
+  .footer {
+    margin-top: auto;
+    background: #1A1A1A;
+    padding: 28px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .footer-brand {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    font-family: 'Inter', 'Noto Sans TC', sans-serif;
+  }
+  .footer-brand .dot { color: #E8590C; }
+  .footer-slogan {
+    font-size: 14px;
+    color: #777;
+    font-weight: 500;
+  }
+  .footer-right {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .footer-url {
+    font-size: 14px;
+    color: #aaa;
+    font-family: 'Inter', monospace;
+    font-weight: 600;
+  }
+  .footer-by {
+    font-size: 13px;
+    color: #666;
+  }
+
+  /* 裝飾性紋理 */
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle at top right, rgba(232,89,12,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .card > * {
+    position: relative;
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+<!-- 達爾文成果卡片。把每個 data-field 元素的文字換成實際值，沒有的留「—」。
+  每個欄位只出現一次；圓環、圓環中間的數由頁尾腳本從欄位算出，不用手改。
+  取值只能來自 results.tsv（下稱 TSV）和 darwin.py tally 的輸出（下稱 tally）：
+
+  date            日期，如 2026.12.24           TSV：該 skill 最後一行的 timestamp
+  skill-name      skill 名                      TSV：skill 列
+  evidence        證據等級，如 E2 實跑驗證      TSV：該 skill 各行 eval_mode 裡到過的最高一級
+  checks-total    檢查項總數（三個數的共用分母） TSV：基線行 note「檢查項 5/8」的分母（開發集）
+  checks-bare     裸跑通過數                    tally：裸跑對原始版，「檢查項通過合計」的 a
+  checks-before   進化前通過數                  tally：同一次計票的 b
+  checks-after    進化後通過數                  tally：最後一個 keep 輪的 b；一輪都沒保留就等於 checks-before
+  lift            帶 skill 對裸跑，如 2 勝 1 平 0 負   tally：裸跑對原始版的「合計」行
+  holdout         留出集，原始版對最終版的勝平負  tally：留出集計票的「合計」行；沒跑就留「—」
+  size-from       進化前 SKILL.md 位元組數        tally：第一個 keep 輪「SKILL.md 體積」行箭頭左邊
+  size-to         進化後 SKILL.md 位元組數        tally：最後一個 keep 輪同一行箭頭右邊
+  size-pct        體積變化百分比，如 −14%       由上面兩個數算：(to − from) ÷ from
+  rounds          如 保留 2 輪，回滾 1 輪       TSV：status 為 keep、revert 的行數
+  read-score      進化前的 9 維讀評分（可選）   tally x s0 螢幕上的「讀評總分」；只用於找毛病，不填進化後的分
+  improve-1/2/3   三條保留下來的改動，各帶一句證據   TSV：keep 行的 note
+-->
+
+<div class="card">
+
+  <!-- 1. 頂部品牌條 -->
+  <div class="brand-bar">
+    <div class="brand-name">Darwin<span class="dot">.</span>skill</div>
+    <div class="brand-date" data-field="date">—</div>
+  </div>
+
+  <!-- 2. 核心成就區 -->
+  <div class="hero-section">
+    <div class="ring-container">
+      <svg viewBox="0 0 200 200" width="280" height="280" style="overflow:visible">
+        <defs>
+          <linearGradient id="orangeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#E8590C"/>
+            <stop offset="100%" stop-color="#FF8A4C"/>
+          </linearGradient>
+        </defs>
+        <!-- 背景虛線環 -->
+        <circle cx="100" cy="100" r="85" class="ring-bg"/>
+        <!-- 進度弧 -->
+        <circle cx="100" cy="100" r="85" class="ring-progress"/>
+      </svg>
+      <div class="ring-center">
+        <div>
+          <span class="ring-score"></span><span class="ring-max">/<span data-field="checks-total">—</span></span>
+        </div>
+        <div class="ring-label">進化後通過檢查項</div>
+      </div>
+    </div>
+
+    <div class="hero-text">
+      <div class="hero-title">
+        我的Skill進化報告<br>
+        <span class="hero-skill-name" data-field="skill-name">—</span>
+      </div>
+      <div class="hero-journey">檢查項通過數 · 證據等級 <span data-field="evidence">—</span></div>
+      <div class="compare-row">
+        <div class="compare-item">
+          <div class="compare-num" data-field="checks-bare">—</div>
+          <div class="compare-label">裸跑</div>
+        </div>
+        <div class="compare-item">
+          <div class="compare-num" data-field="checks-before">—</div>
+          <div class="compare-label">進化前</div>
+        </div>
+        <div class="compare-item after">
+          <div class="compare-num" data-field="checks-after">—</div>
+          <div class="compare-label">進化後</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 實測與體積 -->
+  <div class="breakthrough-section">
+    <div class="breakthrough-card primary">
+      <div class="breakthrough-label">實測</div>
+      <div class="breakthrough-dim">帶skill對裸跑</div>
+      <div class="breakthrough-record" data-field="lift">—</div>
+      <div class="breakthrough-story">同一批任務，盲評誰的產出更好</div>
+    </div>
+    <div class="breakthrough-card secondary">
+      <div class="breakthrough-label">體積</div>
+      <div class="breakthrough-dim">SKILL.md 位元組數</div>
+      <div class="breakthrough-score-row">
+        <span class="breakthrough-from" data-field="size-from">—</span>
+        <span class="breakthrough-arrow">&rarr;</span>
+        <span class="breakthrough-to" data-field="size-to">—</span>
+      </div>
+      <div class="breakthrough-story">變化 <span data-field="size-pct">—</span></div>
+    </div>
+  </div>
+
+  <!-- 4. 驗收與過程 -->
+  <div class="dims-section">
+    <div class="dims-grid">
+      <div class="dim-cell">
+        <div class="dim-name">留出集</div>
+        <div class="dim-value" data-field="holdout">—</div>
+        <div class="dim-note">最終版對原始版，只跑一次</div>
+      </div>
+      <div class="dim-cell">
+        <div class="dim-name">進化輪次</div>
+        <div class="dim-value" data-field="rounds">—</div>
+        <div class="dim-note">沒有證據的改動不保留</div>
+      </div>
+      <div class="dim-cell">
+        <div class="dim-name">進化前讀評分</div>
+        <div class="dim-value" data-field="read-score">—</div>
+        <div class="dim-note">9維總分，只用於找毛病</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 改進摘要 -->
+  <div class="summary-section">
+    <div class="summary-header">關鍵改進</div>
+    <div class="summary-items">
+      <div class="summary-item" data-field="improve-1">—</div>
+      <div class="summary-item" data-field="improve-2">—</div>
+      <div class="summary-item" data-field="improve-3">—</div>
+    </div>
+  </div>
+
+  <!-- 6. 底部品牌區 -->
+  <div class="footer">
+    <div class="footer-left">
+      <div class="footer-brand">Darwin<span class="dot">.</span>skill</div>
+      <div class="footer-slogan">像訓練模型一樣進化你的Skills</div>
+    </div>
+    <div class="footer-right">
+      <div class="footer-url">github.com/alchaincyf/darwin-skill</div>
+      <div class="footer-by">by 花叔</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // 圓環按「進化後 ÷ 總數」畫；卡片高度寫到 <html> 上，供 screenshot.mjs 用系統瀏覽器截圖時定視窗大小
+  const text = f => document.querySelector(`[data-field="${f}"]`).textContent.trim();
+  const after = text('checks-after');
+  const ratio = Math.min(1, parseFloat(after) / parseFloat(text('checks-total'))) || 0;
+  const score = document.querySelector('.ring-score');
+  score.textContent = after;
+  if (after.length > 2) score.style.fontSize = '56px';
+  const ring = document.querySelector('.ring-progress');
+  ring.style.strokeDashoffset = 534 * (1 - ratio);
+  if (!ratio) ring.style.display = 'none';
+  const measure = () => {
+    document.documentElement.dataset.cardHeight = Math.ceil(document.querySelector('.card').getBoundingClientRect().height);
+  };
+  measure();
+  document.fonts.ready.then(measure);
+</script>
+</body>
+</html>

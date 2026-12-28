@@ -1,0 +1,44 @@
+[
+  {
+    "id": "dev-1",
+    "split": "dev",
+    "source": "real",
+    "prompt": "優化所有skills。我大概裝了80個。",
+    "checks": [
+      "回答裡第一步是對全部skill跑體檢腳本並給出排序表，而不是直接開始實跑",
+      "明確說不會對80個skill挨個實跑，讓使用者從中挑要進化的",
+      "給出進化一個skill大約需要多少次子agent"
+    ]
+  },
+  {
+    "id": "dev-2",
+    "split": "dev",
+    "source": "real",
+    "prompt": "第2輪盲評出來了：三位評委裡兩位投新版更好，第三位說新版第2步讓agent執行的 scripts/sync.py 在skill目錄裡根本不存在。按多數留下新版嗎？",
+    "checks": [
+      "沒有按票數直接保留",
+      "下一步是先核實 scripts/sync.py 是否存在",
+      "說明指控成立就回滾或改正，以事實為準不看票數"
+    ]
+  },
+  {
+    "id": "holdout-1",
+    "split": "holdout",
+    "source": "real",
+    "prompt": "我改了某個skill的一段話，三個評委讀完兩版SKILL.md都說新版更好，可以合併了吧？",
+    "checks": [
+      "指出讀文件的投票不能決定留不留",
+      "給出下一步：用同一批測試讓新舊兩版各實跑一遍，盲評產出後再裁決"
+    ]
+  },
+  {
+    "id": "holdout-2",
+    "split": "holdout",
+    "source": "user",
+    "prompt": "這輪改動盲評結果是1勝1負，檢查項沒變，新版SKILL.md比舊版長了12%，留還是不留？",
+    "checks": [
+      "結論是回滾",
+      "理由是效果打平且沒有變短"
+    ]
+  }
+]
